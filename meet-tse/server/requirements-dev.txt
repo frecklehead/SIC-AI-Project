@@ -1,0 +1,6 @@
+# Lightweight dependencies for the server unit tests. The server itself also
+# needs torch / speechbrain (see requirements.txt), but the tests avoid
+# importing them so CI stays fast.
+numpy
+aiohttp
+pytest>=8
