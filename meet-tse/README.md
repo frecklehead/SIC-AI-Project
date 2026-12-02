@@ -1,5 +1,7 @@
 # Meet TSE — real-time target speaker extraction for Google Meet
 
+[![Server unit tests](https://github.com/frecklehead/SIC-AI-Project/actions/workflows/server-tests.yml/badge.svg)](https://github.com/frecklehead/SIC-AI-Project/actions/workflows/server-tests.yml)
+
 ```
  mic ─▶ getUserMedia (wrapped, inject.js, page world)
           └▶ MediaStreamTrackProcessor ─▶ int16 PCM ─▶ bridge.js (content script)
@@ -131,6 +133,25 @@ python robustness_test.py                                  # bursts, bad frames,
 inference and reports SI-SDR / SI-SDRi against the clean target plus streaming-vs-whole parity.
 `record_enrollment.py` requires the optional `sounddevice` package and posts the recording to
 localhost `/enroll`. `robustness_test.py` starts the server with fake runners and prints `PASS`.
+
+## Tests
+The unit suite does not need a checkpoint, torch, or SpeechBrain; it only needs
+`numpy`, `aiohttp`, and `pytest`:
+
+```bash
+pip install -r server/requirements-dev.txt
+python -m pytest meet-tse/server/tests -q      # from the repository root
+```
+
+It covers the streaming resampler, the sliding-window engine (latency, passthrough,
+cross-fade, chunk sizes), the energy VAD used for enrollment, and the shared-secret
+auth/redaction helpers. CI runs the same command on pushes and pull requests that
+touch `meet-tse/server` (`.github/workflows/server-tests.yml`).
+
+The end-to-end scripts below start a real websocket server with the dummy runner
+(no checkpoint, but the server requirements including torch must be installed):
+`python auth_test.py`, `python robustness_test.py`, and `python selftest.py`
+should each print `PASS`.
 
 ## Known limits
 * Targets your OWN mic (what others hear). Extracting a remote speaker from incoming audio is a separate phase.
