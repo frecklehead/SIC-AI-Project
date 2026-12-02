@@ -16,6 +16,14 @@ def test_empty_input_returns_empty_output():
     assert y.size == 0
 
 
+@pytest.mark.parametrize(
+    "sr_in,sr_out", [(0, 16000), (16000, 0), (-48000, 16000), (16000, -16000)]
+)
+def test_non_positive_sample_rates_are_rejected(sr_in, sr_out):
+    with pytest.raises(ValueError, match="positive"):
+        StreamResampler(sr_in, sr_out)
+
+
 @pytest.mark.parametrize("sr_in,sr_out", [(48000, 16000), (44100, 16000), (16000, 48000)])
 def test_output_length_tracks_ratio(sr_in, sr_out):
     rs = StreamResampler(sr_in, sr_out)
