@@ -16,6 +16,7 @@ import numpy as np
 class SlidingWindowTSE:
     def __init__(self, fn, sr, window_s=2.0, hop_s=0.08, lookahead_s=0.16, xfade_ms=8.0):
         self.fn = fn                              # fn(np.float32[W]) -> np.float32[W]
+        self.sr = int(sr)
         self.hop = int(round(hop_s * sr))
         self.L = int(round(lookahead_s * sr))
         self.xf = int(round(xfade_ms * 1e-3 * sr))
@@ -30,7 +31,7 @@ class SlidingWindowTSE:
 
     @property
     def algorithmic_latency_ms(self):
-        return 1000.0 * (self.hop + self.L + self.xf) / 16000.0  # indicative only
+        return 1000.0 * (self.hop + self.L + self.xf) / self.sr  # indicative only
 
     def push(self, x: np.ndarray) -> np.ndarray:
         import time
