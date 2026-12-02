@@ -1,0 +1,29 @@
+name: Server unit tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "meet-tse/server/**"
+      - ".github/workflows/server-tests.yml"
+  pull_request:
+    paths:
+      - "meet-tse/server/**"
+      - ".github/workflows/server-tests.yml"
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install test dependencies
+        run: pip install -r meet-tse/server/requirements-dev.txt
+
+      - name: Run unit tests
+        run: python -m pytest meet-tse/server/tests -q
