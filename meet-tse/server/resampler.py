@@ -9,7 +9,11 @@ import numpy as np
 
 class StreamResampler:
     def __init__(self, sr_in: int, sr_out: int):
-        self.sr_in, self.sr_out = int(sr_in), int(sr_out)
+        sr_in, sr_out = int(sr_in), int(sr_out)
+        if sr_in <= 0 or sr_out <= 0:
+            raise ValueError(
+                f"sample rates must be positive, got sr_in={sr_in}, sr_out={sr_out}")
+        self.sr_in, self.sr_out = sr_in, sr_out
         self.same = self.sr_in == self.sr_out
         self.ratio = self.sr_in / self.sr_out          # input samples per output sample
         self.cut = min(1.0, self.sr_out / self.sr_in) * 0.94
